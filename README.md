@@ -177,12 +177,12 @@ needed during this documentation review.
 
 **Target repository:** `1246sandeep/Training_Copilot_Assignment3`
 **Working branch:** `Assignment3_Branche`
-**Pull request URL:** Pending creation after the branch is pushed.
+**Pull request URL:** [#2](https://github.com/1246sandeep/Training_Copilot_Assignment3/pull/2)
 
-The pull request description should summarize the bundled source and tests,
-include the test and coverage results above, link the defect experiment
-evidence, state that there is no HTTP API, and identify the still-pending
-independent peer verification.
+The pull request description summarizes the bundled source and tests, includes
+the test and coverage results above, links the defect experiment evidence,
+states that there is no HTTP API, and identifies the still-pending independent
+peer verification.
 
 ### Copilot claim-review log
 
@@ -203,8 +203,8 @@ independent peer verification.
 - [x] API documentation status determined (no HTTP API)
 - [ ] Independent participant follows quickstart end to end
 - [ ] Peer-discovered documentation gaps corrected and final peer rerun recorded
-- [ ] Pull request opened on the personal repository
-- [ ] Pull request description reviewed after creation
+- [x] Pull request opened on the personal repository
+- [x] Pull request description reviewed after creation
 
 ## Limitations
 
