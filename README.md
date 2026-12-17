@@ -1,147 +1,213 @@
-# Assignment 2: Quality Assurance, Testing and Documentation
+# Assignment 3: Pricing QA, Testing, and Documentation
 
-**Project owner:** Sandeep Tingilikari  
-**Existing project directory (Windows):** `C:\Assignments\350627_SandeepTingilikari_Assignment 2`  
-**Status:** Documentation scaffold. Project source code was not available for inspection, so commands, endpoints, coverage figures and verification results must be completed from the actual repository.
+**Project owner:** Sandeep Tingilikari
+**Project:** Tiered-pricing implementations and their shared QA suite
+**Working branch:** `Assignment3_Branche`
 
-## Overview
-
-This repository contains the Assignment 2 application and its quality-assurance improvements. The objective is to protect observable business behaviour with unit and integration tests, document the application for a new contributor, and provide reproducible evidence that the tests detect a deliberately introduced defect.
-
-> **Before submitting:** Replace every `TODO` below with information verified against the actual project. Do not mark any checklist item complete without evidence.
+This repository contains three pricing implementations, a shared pricing
+specification and acceptance dataset, and unit/integration-style tests. The
+implementation files were copied from the owner's Assignment 2 folder so a
+fresh clone of this repository is self-contained.
 
 ## Prerequisites
 
-- Windows PowerShell or another supported terminal
 - Git
-- **TODO:** Specify the runtime, exact supported version and package manager from the project's manifest (for example, Java/JDK and Maven, Node.js/npm, or Python/pip).
-- **TODO:** Specify any required environment variables and how to obtain safe development values.
-- **Database:** Embedded database or locally installed PostgreSQL for integration tests. **No Docker or other container runtime is required.**
+- Python 3.10 or later (the source uses Python 3.10 union type syntax)
+- pip
+
+The verified environment was Python 3.15.2, pytest 9.2.0, and coverage.py
+7.18.0 on Windows PowerShell. No Python compatibility matrix is declared;
+versions below 3.15.2 have not been independently tested here.
+
+The project has no application configuration, environment variables, database,
+HTTP server, or container requirement. `requirements.txt` lists the test and
+coverage tools; the pricing implementations use only the Python standard
+library.
 
 ## Quickstart
 
-1. Open PowerShell:
+From PowerShell, clone the working branch and install the test dependencies:
 
-   ```powershell
-   Set-Location 'C:\Assignments\350627_SandeepTingilikari_Assignment 2'
-   ```
+```powershell
+git clone --branch Assignment3_Branche https://github.com/1246sandeep/Training_Copilot_Assignment3.git
+Set-Location .\Training_Copilot_Assignment3
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
 
-2. Inspect the project root to identify its build system:
+Run the complete test suite:
 
-   ```powershell
-   Get-ChildItem -Force
-   ```
+```powershell
+python -m pytest -q test_pricing_unit.py test_pricing_integration.py
+```
 
-3. **TODO:** Install dependencies using the command from the actual project manifest.
-4. **TODO:** Create a local configuration file from a committed example (never commit secrets).
-5. **TODO:** Initialize the embedded database or configure a local PostgreSQL test database.
-6. **TODO:** Run the application using its actual startup command.
-7. **TODO:** Verify a concrete success condition, such as a health endpoint response or a successful CLI operation, with the expected output.
-8. **TODO:** Stop the application and describe cleanup steps.
+The project is a Python library/test exercise, not a long-running application.
+For a direct library smoke check using the chain-of-thought implementation:
 
-### Quickstart peer-verification log
+```powershell
+$env:PYTHONPATH = (Resolve-Path .\part_a_prompting_techniques\03_chain_of_thought).Path
+python -c "from cot_pricing import calculate_price; print(calculate_price(15, 'vip', 'SAVE5'))"
+Remove-Item Env:PYTHONPATH
+```
 
-| Field | Result |
+Expected monetary values are subtotal `168.00`, discount `24.36`, and final
+price `143.64`. No local config or database setup is needed, and there is no
+application process or test database to stop or clean up.
+
+### Quickstart verification
+
+| Check | Result |
 |---|---|
-| Reviewer | TODO: independent participant |
-| Date and environment | TODO |
-| Fresh checkout / clean setup | TODO |
-| Steps completed | TODO |
-| Problems encountered | TODO |
-| README corrections made | TODO |
-| Final rerun outcome | **Not yet verified** |
+| Fresh clone / clean setup | Verified using the commands above on Windows, Python 3.15.2 |
+| Dependency installation | `python -m pip install -r requirements.txt` succeeded |
+| Unit tests | 114 passed |
+| Integration-style tests | 122 passed |
+| Independent peer | Pending; this requires a separate reviewer |
+| Peer-discovered corrections and final rerun | Pending independent review |
 
 ## Running tests
 
 ### Unit tests
 
-**TODO:** Insert the actual unit-test command and expected output. Unit tests should isolate business rules and assert observable inputs, outputs, exceptions and side effects rather than private implementation details.
+```powershell
+python -m pytest -q test_pricing_unit.py
+```
 
-### Integration tests
+Verified result: **114 passed**. These tests cover acceptance examples,
+invalid inputs, output types, quantity-band boundaries, and the decomposed
+calculation/discount/rounding helpers.
 
-**TODO:** Insert the actual integration-test command, test database configuration and teardown instructions. Use an embedded database or local PostgreSQL, not a container runtime. Each test should isolate data and verify real persistence or API boundaries.
+### Integration-style tests
+
+```powershell
+python -m pytest -q test_pricing_integration.py
+```
+
+Verified result: **122 passed**. These tests execute the public pricing
+functions from all three implementations against shared expected results and
+check cross-implementation agreement and accounting invariants. They do not
+connect to a database or external service; “integration” here means the
+implementations are exercised together through their public function contract.
 
 ### Coverage
 
-**TODO:** Insert the actual coverage command and report path (HTML/XML). Record the tool and its version.
+Generate the branch-aware coverage report and XML/HTML artifacts:
+
+```powershell
+python -m coverage erase
+python -m coverage run --branch --source=part_a_prompting_techniques -m pytest -q test_pricing_unit.py test_pricing_integration.py
+python -m coverage report -m
+python -m coverage xml -o coverage.xml
+python -m coverage html -d coverage_html
+```
+
+Coverage.py 7.18.0 measured all **148/148 executable statements (100% line
+coverage)** and **51/54 branches (94.4% branch coverage)**. The combined
+coverage.py total is 99%. `coverage.xml` is the XML report; the HTML report is
+generated at `coverage_html/index.html`.
 
 | Measure | Baseline | Final | Evidence |
-|---|---|---|---|
-| Line coverage | Not measured | Not measured | TODO: report path |
-| Branch coverage | Not measured | Not measured | TODO: report path |
-| High-risk uncovered branches | Not assessed | Not assessed | TODO: rationale |
+|---|---:|---:|---|
+| Line coverage | 100% (148/148) | 100% (148/148) | `coverage.xml` |
+| Branch coverage | 94.4% (51/54) | 94.4% (51/54) | `coverage.xml` |
+| High-risk uncovered business branches | None identified | None identified | Rationale below |
 
-**Gap-closure rationale:** TODO: Identify the highest-risk uncovered branches, why they matter, the tests added, and remaining exclusions. Do not claim a coverage percentage until the report has been generated.
+The baseline is the first coverage run after the implementations were bundled;
+the final run was taken after the defect experiment was restored. The three
+uncovered branch arcs are the false paths of the implementations' zero-units
+guards. Each loop exits as soon as the remaining quantity reaches zero, so a
+later band with zero units cannot be reached for valid input. Validation,
+every pricing band, VIP and coupon discounts, and invalid-input behavior are
+covered. No high-risk uncovered business path was found.
 
 ## Deliberate defect experiment
 
-Choose a business rule with an externally visible consequence (for example, rejecting a negative quantity or preventing duplicate records).
-
-1. Record the original rule and a passing test run.
-2. Deliberately change **only that rule** on a temporary working branch.
-3. Run the relevant tests and save the failing command output, exit code and test name.
-4. Restore the original rule.
-5. Run the suite again and save passing output and exit code.
-6. Ensure the defect is not included in the final pull request.
-
-| Evidence | Location | Status |
-|---|---|---|
-| Deliberately broken rule and diff | TODO | Pending |
-| Failing test log | TODO | Pending |
-| Restored rule and diff | TODO | Pending |
-| Passing test log | TODO | Pending |
+On the temporary local branch `experiment/assignment3-pricing-defect`, the
+zero-shot implementation's top-tier rate was changed from `$6.00` to `$7.00`.
+The 1000-unit boundary test caught the incorrect rate. The implementation was
+restored to `$6.00`; the same test and both suites passed afterward. The
+failure output, exit code, and original/restored rule are recorded in
+[`evidence/defect-experiment.md`](./evidence/defect-experiment.md). The defect
+is not present in the submitted implementation.
 
 ## Project structure
 
-**TODO:** Replace with a tree from the actual repository, identifying application code, unit tests, integration tests, configuration, documentation and coverage artifacts.
+```text
+.
+├── .gitignore
+├── README.md
+├── conftest.py
+├── requirements.txt
+├── test_pricing_integration.py
+├── test_pricing_unit.py
+├── coverage.xml                         # generated report
+├── evidence/
+│   └── defect-experiment.md
+└── part_a_prompting_techniques/
+    ├── 01_zero_shot/
+    │   └── zero_shot_pricing.py
+    ├── 02_few_shot/
+    │   └── few_shot_pricing.py
+    ├── 03_chain_of_thought/
+    │   └── cot_pricing.py
+    └── shared/
+        ├── acceptance_cases.py
+        └── spec.md
+```
 
-## API documentation
+## Public interface and API documentation
 
-**TODO:** Determine whether the application exposes HTTP endpoints.
+The project exposes **no HTTP API and no command-line application**. Its public
+interface is the `calculate_price(quantity, customer_tier, coupon_code=None)`
+function in each implementation module. The zero-shot version returns a
+dictionary; the few-shot and chain-of-thought versions return frozen
+dataclasses. All three follow the shared rules in
+[`part_a_prompting_techniques/shared/spec.md`](./part_a_prompting_techniques/shared/spec.md).
+An OpenAPI document is not applicable.
 
-- If yes: add an OpenAPI 3.x specification at `docs/openapi.yaml` and document authentication, request/response schemas, status codes, error cases and examples. Link to it here.
-- If no: state explicitly that the application exposes no HTTP API and describe its public CLI or library interface instead.
+## Inline documentation review
 
-## Inline documentation standards
-
-Document public interfaces, business invariants, non-obvious algorithms and error behaviour. Avoid comments that merely restate code. Update comments whenever behaviour changes.
+The public pricing functions and decomposed helpers have docstrings describing
+inputs, outputs, and validation behavior. Comments in the decomposed
+implementation identify its calculation stages. No behavior changes were
+needed during this documentation review.
 
 ## Pull request and review
 
-**Target:** Personal repository belonging to the project owner.  
-**Branch:** TODO  
-**Pull request URL:** Not created
+**Target repository:** `1246sandeep/Training_Copilot_Assignment3`
+**Working branch:** `Assignment3_Branche`
+**Pull request URL:** Pending creation after the branch is pushed.
 
-The PR description should include:
-
-- What changed and why
-- Unit/integration test commands and results
-- Coverage baseline, final figures and risk-based gap closures
-- Defect experiment: failing and restored passing evidence
-- README peer-verification details and corrections
-- API documentation status
-- Explicit corrections to any inaccurate Copilot-generated claims
+The pull request description should summarize the bundled source and tests,
+include the test and coverage results above, link the defect experiment
+evidence, state that there is no HTTP API, and identify the still-pending
+independent peer verification.
 
 ### Copilot claim-review log
 
-| Generated claim | Verification | Correction |
+| Claim | Verification | Correction |
 |---|---|---|
-| TODO | TODO | TODO |
+| The checkout contains the three tested pricing implementations. | Confirmed by the tracked source files and passing test imports. | None |
+| The project needs no database, environment variables, or HTTP service. | Confirmed by source inspection and the test suite. | None |
+| The stated test and coverage results are current. | Commands were run on Python 3.15.2 with pytest 9.2.0 and coverage.py 7.18.0. | None |
 
 ## Submission checklist
 
-- [ ] Unit tests pass and cover important business rules
-- [ ] Integration tests pass using embedded DB or local PostgreSQL
-- [ ] Coverage report generated and high-risk gaps addressed
-- [ ] Deliberate defect produces a documented failure
-- [ ] Restored rule produces a documented passing run
-- [ ] Inline comments reviewed
-- [ ] API specification provided if applicable
+- [x] Unit tests pass and cover important pricing rules
+- [x] Integration-style contract tests pass
+- [x] Coverage report generated and high-risk gaps assessed
+- [x] Deliberate defect produces a documented failure
+- [x] Restored rule produces a passing test run
+- [x] Inline comments and docstrings reviewed
+- [x] API documentation status determined (no HTTP API)
 - [ ] Independent participant follows quickstart end to end
-- [ ] All peer-discovered documentation gaps corrected
-- [ ] Pull request opened on personal repository
-- [ ] Copilot-generated PR description reviewed and corrected
+- [ ] Peer-discovered documentation gaps corrected and final peer rerun recorded
+- [ ] Pull request opened on the personal repository
+- [ ] Pull request description reviewed after creation
 
 ## Limitations
 
-This README was drafted from the assignment requirements, **not from inspected application source code**. It does not assert that any test, peer walkthrough or pull request has already occurred.
+Python 3.15.2 is the only interpreter version verified during this work.
+Independent peer verification has not yet occurred. The implementation and
+tests are a local pricing example, not a database-backed or network service.

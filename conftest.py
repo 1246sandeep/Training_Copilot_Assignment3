@@ -1,14 +1,10 @@
-"""Configure imports for the Assignment 2 pricing implementations."""
+"""Configure imports for the bundled pricing implementations."""
 
 import sys
 from pathlib import Path
 
 
-SOURCE_ROOT = (
-    Path(__file__).resolve().parents[2]
-    / "350627_SandeepTingilikari_Assignment 2"
-    / "part_a_prompting_techniques"
-)
+SOURCE_ROOT = Path(__file__).resolve().parent / "part_a_prompting_techniques"
 
 if not SOURCE_ROOT.is_dir():
     raise RuntimeError(f"Pricing source directory does not exist: {SOURCE_ROOT}")
